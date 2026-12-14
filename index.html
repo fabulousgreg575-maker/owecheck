@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short-Pay Ledger — Get paid what you billed</title>
+<meta name="description" content="Short-Pay Ledger matches what your auto glass shop billed against what the TPA paid, flags every short-pay, totals what you are owed, and builds the appeal packet. Free check first.">
+<script>
+  // Set theme before first paint: saved choice wins, else system preference.
+  (function () {
+    try {
+      var saved = localStorage.getItem("spl_theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) { /* localStorage unavailable; keep dark default */ }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111113'/%3E%3Cpath d='M9 9h14M9 16h14M9 23h8' stroke='%23f5f5f2' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/" aria-label="Short-Pay Ledger home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-name">Short-Pay Ledger</span>
+    </a>
+    <nav class="header-nav" aria-label="Main">
+      <a href="#checker" data-scroll="checker">Free check</a>
+      <a href="#outcomes" data-scroll="outcomes">What you get</a>
+      <a href="#pricing" data-scroll="pricing">Pricing</a>
+      <a href="#faq" data-scroll="faq">Questions</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch color theme" aria-pressed="false">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+      <a class="btn btn-ghost" href="#/app">Sign in</a>
+      <a class="btn btn-primary" data-whop href="https://whop.com/checkout/plan_Jfq5uCfizpfvP" target="_blank" rel="noopener">Start free trial</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============================ LANDING ============================ -->
+  <div id="view-landing" class="view">
+    <section class="hero wrap">
+      <p class="eyebrow reveal">For independent auto glass shops</p>
+      <h1 class="reveal">OEM approved.<br>Paid NAGS.<br>Sound familiar?</h1>
+      <p class="hero-sub reveal">Short-Pay Ledger matches what you billed against what the TPA actually paid — claim by claim. It flags every short-pay, totals what you are owed, and builds the appeal packet. Get paid what you billed, for work already done.</p>
+      <div class="hero-ctas reveal">
+        <button class="btn btn-primary btn-lg" type="button" data-scroll="checker">See what I&rsquo;m owed</button>
+        <button class="btn btn-outline btn-lg" type="button" data-scroll="checker" data-open-files>Check my last quarter free</button>
+      </div>
+      <p class="hero-note reveal">Free check first. No card. Your files never leave your computer.</p>
+    </section>
+
+    <!-- Checker window -->
+    <section class="wrap checker-section" id="checker" aria-labelledby="checkerHeading">
+      <div class="checker-window reveal" id="checkerWindow">
+        <div class="checker-bar">
+          <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h2 id="checkerHeading" class="checker-title">Short-pay check</h2>
+          <div class="mode-toggle" role="tablist" aria-label="Checker mode">
+            <button type="button" role="tab" id="tabSample" aria-selected="true" aria-controls="panelSample" class="mode-btn is-active">Sample</button>
+            <button type="button" role="tab" id="tabFiles" aria-selected="false" aria-controls="panelFiles" class="mode-btn">My files</button>
+          </div>
+        </div>
+
+        <!-- Sample mode -->
+        <div id="panelSample" role="tabpanel" aria-labelledby="tabSample">
+          <div class="checker-meta">
+            <span class="sample-badge">Sample data</span>
+            <span>One month at a small shop. 12 jobs. This is what a check looks like.</span>
+          </div>
+          <div id="sampleResults"></div>
+        </div>
+
+        <!-- My files mode -->
+        <div id="panelFiles" role="tabpanel" aria-labelledby="tabFiles" hidden>
+          <div class="upload-grid">
+            <div class="upload-box" id="billedBox">
+              <label class="upload-label" for="billedFile">1. What you billed <span>(CSV)</span></label>
+              <p class="upload-hint">One row per job: claim ID, payer, amount billed, deductible.</p>
+              <input type="file" id="billedFile" accept=".csv,text/csv" aria-describedby="billedStatus">
+              <p class="upload-status" id="billedStatus" role="status">No file yet.</p>
+              <button type="button" class="text-btn" id="dlBilledTemplate">Download billed template</button>
+            </div>
+            <div class="upload-box" id="paidBox">
+              <label class="upload-label" for="paidFile">2. What you were paid <span>(CSV)</span></label>
+              <p class="upload-hint">One row per payment: claim ID, amount paid. Reason column if you have it.</p>
+              <input type="file" id="paidFile" accept=".csv,text/csv" aria-describedby="paidStatus">
+              <p class="upload-status" id="paidStatus" role="status">No file yet.</p>
+              <button type="button" class="text-btn" id="dlPaidTemplate">Download paid template</button>
+            </div>
+          </div>
+          <p class="privacy-line">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Your files are read right here in your browser. They never leave your computer. Names and VINs can come out before you upload — we only need claim IDs and dollars.
+          </p>
+          <div class="checker-actions">
+            <button type="button" class="btn btn-primary" id="runCheckBtn" disabled>Run my check</button>
+            <button type="button" class="btn btn-ghost" id="clearFilesBtn">Clear files</button>
+          </div>
+          <div id="filesResults" aria-live="polite"></div>
+        </div>
+        <div class="checker-fade" aria-hidden="true"></div>
+      </div>
+      <p class="checker-under reveal">Pick any flagged row to see its appeal packet. Keys <kbd>j</kbd> / <kbd>k</kbd> move down and up the list.</p>
+    </section>
+
+    <!-- Appeal packet (shared by sample + files + dashboard) -->
+    <section class="wrap" id="packetSection" hidden aria-labelledby="packetHeading">
+      <div class="packet-card">
+        <div class="packet-head">
+          <div>
+            <p class="eyebrow">Appeal packet</p>
+            <h2 id="packetHeading">Ready to send</h2>
+          </div>
+          <div class="packet-actions">
+            <button type="button" class="btn btn-outline" id="packetCopy">Copy</button>
+            <button type="button" class="btn btn-outline" id="packetDownload">Download</button>
+            <button type="button" class="btn btn-primary" id="packetPrint">Print</button>
+          </div>
+        </div>
+        <p class="packet-note">One clean packet per claim: what was billed, what was due, what was paid, and what is still owed. Attach your invoice and the approval, then send it to the payer.</p>
+        <pre class="packet-body" id="packetBody" tabindex="0"></pre>
+        <p class="packet-status" id="packetStatus" role="status"></p>
+      </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="wrap section" id="outcomes" aria-labelledby="outcomesHeading">
+      <p class="eyebrow reveal">What changes</p>
+      <h2 class="section-title reveal" id="outcomesHeading">Paid in full. No guessing.<br>No chasing.</h2>
+      <div class="outcomes-grid">
+        <article class="outcome reveal"><h3>Paid in full</h3><p>The check matches the bill. Work you already did stops paying less than it should.</p></article>
+        <article class="outcome reveal"><h3>Know exactly what&rsquo;s owed</h3><p>Every month, one number: what the TPAs still owe you, and which claims it sits on.</p></article>
+        <article class="outcome reveal"><h3>Stop chasing by email</h3><p>No more one-off emails per claim. One clean packet per short-pay, ready to send.</p></article>
+        <article class="outcome reveal"><h3>Win appeals with matching docs</h3><p>Billed, due, paid, owed — side by side, with the reason named. Easy for a reviewer to say yes to.</p></article>
+        <article class="outcome reveal"><h3>Cash flow with no silent holes</h3><p>Short-pays stop hiding inside big deposit totals. You see the gap while it is still fixable.</p></article>
+        <article class="outcome reveal"><h3>Keep OEM and ADAS</h3><p>Do the job right — OEM glass, calibration done — without quietly eating the cost yourself.</p></article>
+        <article class="outcome reveal"><h3>Your time back</h3><p>Matching a quarter of claims by hand takes hours. Here it takes the time to drop in two files.</p></article>
+        <article class="outcome reveal"><h3>Fair pay for fair work</h3><p>You held up your end. The ledger makes sure the other end is held up too.</p></article>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="wrap section" aria-labelledby="howHeading">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="section-title reveal" id="howHeading">Three steps. That&rsquo;s it.</h2>
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Drop in two files</h3>
+          <p>What you billed, and what you were paid. CSV exports from your billing tool are fine. Templates are in the checker if you need them.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>See every short-pay</h3>
+          <p>We match claim by claim and flag the gaps: OEM corrected to NAGS, calibration not paid, deductible wrong, never paid at all.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Send the packet</h3>
+          <p>Pick a claim, get a clean appeal packet with the numbers laid out. Copy it, download it, or print it. Then track it until it pays.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Cinematic band (CSS gradient panel, no external imagery) -->
+    <section class="wrap section" aria-label="The work is done. The check should match.">
+      <div class="band reveal">
+        <div class="band-glass" aria-hidden="true"></div>
+        <p class="band-caption">The work is done.<br>The check should match.</p>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="wrap section" id="pricing" aria-labelledby="pricingHeading">
+      <p class="eyebrow reveal">Pricing</p>
+      <h2 class="section-title reveal" id="pricingHeading">One plan. Founding price.</h2>
+      <div class="pricing-grid">
+        <article class="price-card reveal">
+          <p class="price-label">Founding shop</p>
+          <p class="price-amount"><span class="price-num">$129</span><span class="price-per">/month</span></p>
+          <p class="price-trial">14-day free trial. Card through Whop checkout.</p>
+          <ul class="price-list">
+            <li>Unlimited short-pay checks</li>
+            <li>Appeal packet for every flagged claim</li>
+            <li>Saved checks and owed totals, month by month</li>
+            <li>Appeal tracking: sent, paid, denied, deadlines</li>
+            <li>Recovered total, so you see what came back</li>
+          </ul>
+          <a class="btn btn-primary btn-lg btn-block" data-whop href="https://whop.com/checkout/plan_Jfq5uCfizpfvP" target="_blank" rel="noopener">Start 14-day free trial</a>
+          <p class="price-fine">Cancel any time through Whop. <a data-whop-product href="https://whop.com/scopework/short-pay-ledger-founding-shop/" target="_blank" rel="noopener">See the product page</a>.</p>
+        </article>
+        <div class="pricing-side reveal">
+          <h3>Check free first. Then decide.</h3>
+          <p>Run your last quarter through the free checker above before you pay a cent. If it finds real money, the trial is an easy call.</p>
+          <p class="pricing-honest">And plainly: <strong>if your check finds under $300 a month, don&rsquo;t buy this.</strong> Keep the free result, send those appeals, and come back if the gaps grow. We would rather lose the sale than sell you a tool that does not pay for itself.</p>
+          <button type="button" class="btn btn-outline" data-scroll="checker">Run the free check</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="wrap section" id="faq" aria-labelledby="faqHeading">
+      <p class="eyebrow reveal">Questions</p>
+      <h2 class="section-title reveal" id="faqHeading">Asked by shop owners.</h2>
+      <div class="faq-list">
+        <details class="faq reveal">
+          <summary>We already check our payments. Why this?</summary>
+          <p>Most shops check the big ones and spot-check the rest. Short-pays hide in the ones nobody opens — a calibration line here, a deductible there. This checks every claim, every time, in minutes, and keeps the list so nothing ages out unnoticed.</p>
+        </details>
+        <details class="faq reveal">
+          <summary>Doesn&rsquo;t our billing tool handle this?</summary>
+          <p>Your billing tool sends the bill and records the deposit. It usually does not line up, claim by claim, what was due after the deductible against what actually landed — or name why the gap is there. That matching is the whole job here. Your billing tool stays; this sits next to it.</p>
+        </details>
+        <details class="faq reveal">
+          <summary>Do I have to upload customer names and VINs?</summary>
+          <p>No. Take them out. We only need claim IDs, payer, and dollars. And either way, your files are read in your browser — they are never uploaded to us. Nothing to leak, because nothing leaves your computer.</p>
+        </details>
+        <details class="faq reveal">
+          <summary>What does it cost, really?</summary>
+          <p>$129 a month at the founding price, after a 14-day free trial, paid through Whop. The free checker costs nothing and needs no card. If a check finds under $300 a month owed to you, our honest advice is: don&rsquo;t buy.</p>
+        </details>
+        <details class="faq reveal">
+          <summary>Will this fix steering?</summary>
+          <p>No, and we won&rsquo;t pretend it will. Steering is a different fight. This fixes the quieter one: jobs you already won and already did, that paid less than the bill. That money is yours either way — this helps you collect it.</p>
+        </details>
+        <details class="faq reveal">
+          <summary>Will every appeal get paid?</summary>
+          <p>No tool can promise that, and we don&rsquo;t. What we do is make each appeal clean, complete, and hard to brush off: billed, due, paid, owed, reason named. What the payer decides is still the payer&rsquo;s call.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section cta-band reveal" aria-labelledby="ctaHeading">
+      <h2 id="ctaHeading">Your last quarter is already sitting there.</h2>
+      <p>Two files. A few minutes. One number: what you are owed.</p>
+      <div class="hero-ctas">
+        <button type="button" class="btn btn-primary btn-lg" data-scroll="checker">See what I&rsquo;m owed</button>
+        <a class="btn btn-outline btn-lg" data-whop href="https://whop.com/checkout/plan_Jfq5uCfizpfvP" target="_blank" rel="noopener">Start free trial</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================ APP / DASHBOARD ============================ -->
+  <div id="view-app" class="view" hidden>
+    <section class="wrap app-section" aria-labelledby="appHeading">
+      <div class="app-head">
+        <div>
+          <p class="eyebrow">Your ledger</p>
+          <h1 class="app-title" id="appHeading">Dashboard</h1>
+        </div>
+        <div class="app-head-actions">
+          <span class="mode-pill" id="modePill" role="status"></span>
+          <button type="button" class="btn btn-ghost" id="signOutBtn" hidden>Sign out</button>
+        </div>
+      </div>
+
+      <!-- Sign-in panel (shown in Supabase mode when signed out; explains local mode otherwise) -->
+      <div class="card signin-card" id="signinCard">
+        <h2 id="signinHeading">Sign in</h2>
+        <p id="signinCopy">We email you a sign-in link. No password to remember.</p>
+        <form id="signinForm" novalidate>
+          <label class="field-label" for="signinEmail">Email</label>
+          <div class="signin-row">
+            <input type="email" id="signinEmail" name="email" autocomplete="email" placeholder="you@yourshop.com" required>
+            <button type="submit" class="btn btn-primary" id="signinBtn">Email me a link</button>
+          </div>
+          <p class="form-status" id="signinStatus" role="status"></p>
+        </form>
+        <p class="signin-fine">Saving checks is free during the founding trial. Payment runs through <a data-whop href="https://whop.com/checkout/plan_Jfq5uCfizpfvP" target="_blank" rel="noopener">Whop checkout</a> when you start the trial.</p>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="dashboard" hidden>
+        <div class="dash-stats" id="dashStats" aria-label="Ledger totals"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Run a new check</h2>
+            <span class="card-head-note">Files are read in your browser, never uploaded.</span>
+          </div>
+          <div class="upload-grid">
+            <div class="upload-box">
+              <label class="upload-label" for="dashBilledFile">What you billed <span>(CSV)</span></label>
+              <input type="file" id="dashBilledFile" accept=".csv,text/csv">
+              <p class="upload-status" id="dashBilledStatus" role="status">No file yet.</p>
+            </div>
+            <div class="upload-box">
+              <label class="upload-label" for="dashPaidFile">What you were paid <span>(CSV)</span></label>
+              <input type="file" id="dashPaidFile" accept=".csv,text/csv">
+              <p class="upload-status" id="dashPaidStatus" role="status">No file yet.</p>
+            </div>
+          </div>
+          <div class="dash-run-row">
+            <div class="field">
+              <label class="field-label" for="periodLabel">Period label</label>
+              <input type="text" id="periodLabel" placeholder="e.g. Oct–Dec 2026" maxlength="60">
+            </div>
+            <button type="button" class="btn btn-primary" id="dashRunBtn" disabled>Run check</button>
+            <button type="button" class="btn btn-outline" id="dashSaveBtn" disabled>Save this check</button>
+          </div>
+          <p class="form-status" id="dashRunStatus" role="status"></p>
+          <div id="dashResults"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Saved checks</h2>
+            <span class="card-head-note" id="checksNote"></span>
+          </div>
+          <div id="checksList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Short-pays to work</h2>
+            <span class="card-head-note">Update status, deadlines, and what came back.</span>
+          </div>
+          <div id="shortPaysList"></div>
+        </div>
+
+        <div class="card" id="settingsCard">
+          <div class="card-head"><h2>Settings</h2></div>
+          <div class="settings-grid">
+            <div class="field">
+              <label class="field-label" for="shopName">Shop name</label>
+              <div class="signin-row">
+                <input type="text" id="shopName" placeholder="Your shop name" maxlength="80">
+                <button type="button" class="btn btn-outline" id="saveShopBtn">Save</button>
+              </div>
+              <p class="form-status" id="shopStatus" role="status"></p>
+            </div>
+            <div class="field">
+              <span class="field-label">Signed in as</span>
+              <p class="settings-email" id="settingsEmail">—</p>
+            </div>
+          </div>
+          <div class="danger-zone">
+            <div>
+              <h3>Delete my data</h3>
+              <p>Removes your saved checks and short-pays. This cannot be undone.</p>
+            </div>
+            <button type="button" class="btn btn-danger" id="deleteDataBtn">Delete my data</button>
+          </div>
+          <p class="form-status" id="deleteStatus" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================ PRIVACY ============================ -->
+  <div id="view-privacy" class="view" hidden>
+    <section class="wrap prose" aria-labelledby="privacyHeading">
+      <p class="eyebrow">Plain English</p>
+      <h1 id="privacyHeading">Privacy</h1>
+      <p class="prose-lede">Short version: your claim files never leave your computer, we collect as little as we can, and we never sell your data.</p>
+      <h2>Your files stay on your computer</h2>
+      <p>When you run a check, your CSV files are read and matched right in your browser. They are not uploaded to us. We never see your customer names, VINs, or claim files — and you can strip names and VINs out before you start, because we only need claim IDs and dollars.</p>
+      <h2>What we do collect</h2>
+      <ul>
+        <li>Your email address, if you sign in, so we can send your sign-in link.</li>
+        <li>Your shop name, if you add one.</li>
+        <li>The checks you choose to save: period label, totals (billed, due, paid, owed), and the flagged claims you save with them (claim ID, payer, amounts, reason, status, deadline, notes).</li>
+        <li>Payment is handled by Whop. We never see or store your card number.</li>
+      </ul>
+      <p>In local mode (when account saving is off), saved checks live only in your own browser&rsquo;s storage on your own computer. Nothing is sent anywhere.</p>
+      <h2>What we never do</h2>
+      <ul>
+        <li>We never sell your data. Not to TPAs, not to anyone.</li>
+        <li>We never share your saved checks with payers or other shops.</li>
+        <li>We don&rsquo;t use your numbers to train anything or build benchmarks without asking you first.</li>
+      </ul>
+      <h2>Deleting your data</h2>
+      <p>You can delete your saved checks and short-pays any time from Settings in the dashboard. Want everything gone, including your account email? Email us and we will remove it.</p>
+      <h2>Questions</h2>
+      <p>Email <a href="mailto:fabulousgreg575@gmail.com">fabulousgreg575@gmail.com</a> and a person will answer.</p>
+    </section>
+  </div>
+
+  <!-- ============================ TERMS ============================ -->
+  <div id="view-terms" class="view" hidden>
+    <section class="wrap prose" aria-labelledby="termsHeading">
+      <p class="eyebrow">Plain English</p>
+      <h1 id="termsHeading">Terms</h1>
+      <p class="prose-lede">Short version: we match your numbers and build appeal packets. We can&rsquo;t promise a payer will pay. You can cancel any time.</p>
+      <h2>What the service does</h2>
+      <p>Short-Pay Ledger matches what you billed against what you were paid, flags short-pays, totals what you are owed, and prepares appeal packets from the numbers you give it. The results are only as good as the files you put in — if a claim is missing from your export, it won&rsquo;t show up in the check.</p>
+      <h2>No promise an appeal gets paid</h2>
+      <p>We make each appeal clean and complete. Whether a payer pays it is the payer&rsquo;s decision, under your agreement with them. We don&rsquo;t guarantee recovery, amounts, or timelines, and nothing here is legal advice.</p>
+      <h2>Price, trial, and cancelling</h2>
+      <p>The founding plan is $129 a month after a 14-day free trial, billed through Whop. You can cancel any time through Whop; your access runs to the end of the period you paid for. The free checker stays free whether you subscribe or not.</p>
+      <h2>Your data is yours</h2>
+      <p>Your files, your saved checks, your numbers — yours. Delete them any time from Settings. We don&rsquo;t sell your data. See the <a href="#/privacy">privacy page</a> for the details.</p>
+      <h2>Fair use</h2>
+      <p>Use the service for your own shop&rsquo;s claims. Don&rsquo;t upload files you don&rsquo;t have the right to use, and don&rsquo;t try to break into other shops&rsquo; accounts — accounts are locked to their owner.</p>
+      <h2>Questions</h2>
+      <p>Email <a href="mailto:fabulousgreg575@gmail.com">fabulousgreg575@gmail.com</a>.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-name">Short-Pay Ledger</span>
+      <p>Paid what you billed, for work already done.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#checker" data-scroll="checker">Free check</a>
+      <a href="#pricing" data-scroll="pricing">Pricing</a>
+      <a href="#/app">Sign in</a>
+      <a href="#/privacy">Privacy</a>
+      <a href="#/terms">Terms</a>
+      <a href="mailto:fabulousgreg575@gmail.com">fabulousgreg575@gmail.com</a>
+    </nav>
+  </div>
+  <div class="wrap footer-fine">
+    <p>Short-Pay Ledger is not affiliated with any TPA or insurer. Appeal outcomes are decided by the payer.</p>
+  </div>
+</footer>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
