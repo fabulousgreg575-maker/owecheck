@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/hero-windshield.webp" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111113'/%3E%3Cpath d='M9 9h14M9 16h14M9 23h8' stroke='%23f5f5f2' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
@@ -51,6 +52,9 @@
   <!-- ============================ LANDING ============================ -->
   <div id="view-landing" class="view">
     <section class="hero wrap">
+      <div class="hero-media" aria-hidden="true">
+        <img src="images/hero-windshield.webp" width="1600" height="900" alt="" fetchpriority="high" decoding="async">
+      </div>
       <p class="eyebrow reveal">For independent auto glass shops</p>
       <h1 class="reveal">OEM approved.<br>Paid NAGS.<br>Sound familiar?</h1>
       <p class="hero-sub reveal">OweCheck matches what you billed against what the TPA actually paid — claim by claim. It flags every short-pay, totals what you are owed, and builds the appeal packet. Get paid what you billed, for work already done.</p>
@@ -174,12 +178,12 @@
       </ol>
     </section>
 
-    <!-- Cinematic band (CSS gradient panel, no external imagery) -->
+    <!-- Cinematic band (self-hosted photo, CC BY 2.0 — credit in footer) -->
     <section class="wrap section" aria-label="The work is done. The check should match.">
-      <div class="band reveal">
-        <div class="band-glass" aria-hidden="true"></div>
-        <p class="band-caption">The work is done.<br>The check should match.</p>
-      </div>
+      <figure class="band reveal">
+        <img class="band-img" src="images/band-windshield.webp" width="1920" height="820" loading="lazy" decoding="async" alt="A new windshield held in place with blue suction-cup lifters during fitting">
+        <figcaption class="band-caption">The work is done.<br>The check should match.</figcaption>
+      </figure>
     </section>
 
     <!-- Pricing -->
@@ -427,6 +431,7 @@
   </div>
   <div class="wrap footer-fine">
     <p>OweCheck is not affiliated with any TPA or insurer. Appeal outcomes are decided by the payer.</p>
+    <p class="footer-credit">Windshield photos by <a href="https://commons.wikimedia.org/wiki/File:Jag_having_new_windscreen_fitted_(36982044961).jpg" target="_blank" rel="noopener">Andrew Bone</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, cropped and graded.</p>
   </div>
 </footer>
 
