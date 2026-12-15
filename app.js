@@ -1,4 +1,4 @@
-/* Short-Pay Ledger — vanilla JS, no build step.
+/* OweCheck — vanilla JS, no build step.
    Sections: config/theme/routing · CSV parsing · check engine · results UI ·
    appeal packet · data layer (localStorage or Supabase) · dashboard · auth. */
 (function () {
@@ -1020,7 +1020,7 @@
     if (dataState.mode === "local") {
       if (!appEntered) {
         appEntered = true;
-        $("#signinHeading").textContent = "Your ledger, on this computer";
+        $("#signinHeading").textContent = "Your OweCheck, on this computer";
         $("#signinCopy").innerHTML =
           "Account saving is being switched on. Until then, your dashboard saves checks and appeals " +
           "in this browser, on this computer — the product works in full, nothing is uploaded, and " +

@@ -1,4 +1,4 @@
-# Short-Pay Ledger
+# OweCheck
 
 Matches what an independent auto glass shop billed against what the TPA paid,
 flags every short-pay (OEM corrected to NAGS, calibration not paid, deductible
@@ -151,8 +151,8 @@ create policy "own short_pays" on public.short_pays
 ## Deploy
 
 GitHub Pages from `main` branch root:
-https://fabulousgreg575-maker.github.io/short-pay-ledger/
-(repo: https://github.com/fabulousgreg575-maker/short-pay-ledger).
+https://fabulousgreg575-maker.github.io/owecheck/
+(repo: https://github.com/fabulousgreg575-maker/owecheck).
 Supabase Auth Site URL and redirect allow list point at that Pages URL.
 Any static host works as a mirror; add its URL to the Auth redirect
 allow list before sending magic links from it.

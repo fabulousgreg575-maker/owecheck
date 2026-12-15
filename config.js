@@ -1,4 +1,4 @@
-// Short-Pay Ledger — runtime config.
+// OweCheck — runtime config.
 // Supabase account saving is ON. The publishable key is public by design:
 // it only identifies the project. Row Level Security (backend/schema.sql)
 // is what protects shop data — anon gets no table access, signed-in users
